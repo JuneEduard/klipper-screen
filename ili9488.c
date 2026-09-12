@@ -12,7 +12,12 @@
 static int spi_fd;
 
 static void spi_write(const uint8_t *buf, int len) {
-    if (write(spi_fd, buf, len) != len) perror("spi write");
+    while (len > 0) {
+        int n = len > 1024 ? 1024 : len;
+        if (write(spi_fd, buf, n) != n) { perror("spi write"); return; }
+        buf += n;
+        len -= n;
+    }
 }
 
 static void cmd(uint8_t c) { digitalWrite(DC_PIN, LOW);  spi_write(&c, 1); }
