@@ -7,10 +7,10 @@ SRC := main.c ili9488.c $(LVGL_SRC)
 OBJ := $(SRC:.c=.o)
 
 klipper_screen: $(OBJ)
-    $(CC) -o $@ $(OBJ) $(LDFLAGS)
+	   $(CC) -o $@ $(OBJ) $(LDFLAGS)
 
 %.o: %.c
-    $(CC) $(CFLAGS) -c -o $@ $<
+	   $(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-    rm -f $(OBJ) klipper_screen
+	   rm -f $(OBJ) klipper_screen

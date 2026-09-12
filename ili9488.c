@@ -14,6 +14,7 @@ static int spi_fd;
 static void spi_write(const uint8_t *buf, int len) {
     if (write(spi_fd, buf, len) != len) perror("spi write");
 }
+
 static void cmd(uint8_t c) { digitalWrite(DC_PIN, LOW);  spi_write(&c, 1); }
 static void data(const uint8_t *d, int len) { digitalWrite(DC_PIN, HIGH); spi_write(d, len); }
 
