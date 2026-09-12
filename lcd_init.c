@@ -24,10 +24,11 @@ void fill() {
     uint8_t cmd1[] = {0x00, 0x00, 0x01, 0xDF};
     uint8_t cmd2[] = {0x00, 0x00, 0x01, 0x3F}; 
     
-    send_cmd(0x2A); // column addr
-    send_data(cmd1, 4); // set column
+    send_cmd(0x2A); // CASET: Column Address Set
+    send_data(cmd1, 4); // start: 0x1234, end: 0x5678
+    send_cmd(0x2B); // PASET: Page/Row Address Set 
+    send_data(cmd2, 4); // start: 0x1234, end: 0x5678
     send_cmd(0x2C); // row addr
-    send_data(cmd2, 4); // set row
     digitalWrite(13, 1);
     uint8_t red[] = {0x00, 0x00, 0xFF};
 
