@@ -9,12 +9,18 @@
 #define DC_PIN  13
 #define RST_PIN 8
 
+/* 40 MHz gave the best stable throughput on this board; drop back to
+ * 32000000 if the panel shows noise or corruption. */
+#define SPI_SPEED_HZ 40000000u
+#define SPI_CHUNK    4096
+
 static int spi_fd;
 
 static void spi_write(const uint8_t *buf, int len) {
     while (len > 0) {
-        int n = len > 1024 ? 1024 : len;
-        if (write(spi_fd, buf, n) != n) { perror("spi write"); return; }
+        int n = len > SPI_CHUNK ? SPI_CHUNK : len;
+        ssize_t written = write(spi_fd, buf, n);
+        if (written != (ssize_t)n) { perror("spi write"); return; }
         buf += n;
         len -= n;
     }
@@ -37,10 +43,21 @@ int ili9488_init(void) {
     spi_fd = open("/dev/spidev3.0", O_RDWR);
     if (spi_fd < 0) { perror("open spidev"); return -1; }
     uint8_t mode = 0, bits = 8;
-    uint32_t speed = 32000000;
+    uint32_t speed = SPI_SPEED_HZ;
     ioctl(spi_fd, SPI_IOC_WR_MODE, &mode);
     ioctl(spi_fd, SPI_IOC_WR_BITS_PER_WORD, &bits);
-    ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed);
+    if (ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed) < 0)
+        perror("ili9488: SPI speed");
+
+    /* Let spidev accept 4 KB transfers instead of the 1 KB default
+     * userspace chunking this driver used to do. */
+#ifdef SPI_IOC_WR_BUFSIZ
+    {
+        uint32_t bufsiz = 65536;
+        if (ioctl(spi_fd, SPI_IOC_WR_BUFSIZ, &bufsiz) < 0)
+            fprintf(stderr, "ili9488: SPI bufsiz (using 4 KB writes)\n");
+    }
+#endif
 
     digitalWrite(RST_PIN, LOW);  usleep(20 * 1000);
     digitalWrite(RST_PIN, HIGH); usleep(150 * 1000);
@@ -61,7 +78,15 @@ int ili9488_init(void) {
 
     cmd(0x11); usleep(150 * 1000);
     cmd(0x29); usleep(30 * 1000);
+
+    ili9488_set_brightness(0xFF);
     return 0;
+}
+
+void ili9488_set_brightness(uint8_t level) {
+    uint8_t ctrl = 0x24;  /* BCTRL on (bit 5), dimming off (bit 3), BL on (bit 2) */
+    cmd(0x53); data(&ctrl, 1);
+    cmd(0x51); data(&level, 1);
 }
 
 void ili9488_flush(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,

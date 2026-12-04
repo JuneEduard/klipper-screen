@@ -1,0 +1,51 @@
+# Build outputs
+build/
+*.o
+*.d
+*.a
+*.so
+*.ppm
+
+# Application and standalone test binaries
+/klipper_screen
+/lcd_init
+/red_test
+/spidev_test
+/touch_test
+/tools/lcd_init
+/tools/red_test
+/tools/spidev_test
+/tools/touch_test
+
+# Local-only project docs; README is the published documentation
+docs/
+
+# Generated design mockups (README uses mockups/live/)
+mockups/design/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.superpowers/
+
+# Logs, crash dumps
+*.log
+core
+core.*
+
+# Local secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+*.bak
